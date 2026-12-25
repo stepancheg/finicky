@@ -28,6 +28,7 @@ type BrowserConfig struct {
 	Name             string   `json:"name"`
 	AppType          string   `json:"appType"`
 	OpenInBackground *bool    `json:"openInBackground"`
+	ReuseExistingTab *bool    `json:"reuseExistingTab"`
 	Profile          string   `json:"profile"`
 	Args             []string `json:"args"`
 	URL              string   `json:"url"`
@@ -64,6 +65,14 @@ func LaunchBrowser(config BrowserConfig, dryRun bool, openInBackgroundByDefault 
 
 	if openInBackground {
 		openArgs = append(openArgs, "-g")
+	}
+
+	if config.ReuseExistingTab != nil && *config.ReuseExistingTab {
+		if dryRun {
+			slog.Debug("Would check for existing tab before launching (dry run)", "name", config.Name, "url", config.URL)
+		} else if tryFocusExistingTab(config, openInBackground) {
+			return nil
+		}
 	}
 
 	// Handle profile and custom args

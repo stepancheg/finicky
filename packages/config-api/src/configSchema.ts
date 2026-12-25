@@ -83,6 +83,7 @@ const BrowserConfigSchema = z
     name: z.string(),
     appType: z.enum(appTypes).optional(),
     openInBackground: z.boolean().optional(),
+    reuseExistingTab: z.boolean().optional().describe("If true, focus an already-open tab with the same URL in Chromium-based browsers instead of opening a new tab"),
     profile: z.string().optional(),
     args: z.array(z.string()).optional(),
   })
@@ -93,6 +94,7 @@ export const BrowserConfigStrictSchema = z.object({
   name: z.string(),
   appType: z.enum(appTypes),
   openInBackground: z.boolean().optional(),
+  reuseExistingTab: z.boolean().optional(),
   profile: z.string(),
   args: z.array(z.string()),
   url: z.string(),
@@ -122,6 +124,7 @@ const HandlerRuleSchema = z
   .object({
     match: UrlMatcherPatternSchema,
     browser: BrowserSpecificationSchema,
+    reuseExistingTab: z.boolean().optional().describe("If true, focus an already-open tab with the same URL in Chromium-based browsers instead of opening a new tab"),
   })
   .describe(
     "A handler contains a matcher and a browser. If the matcher matches when opening a url, the browser in the handler will be opened."

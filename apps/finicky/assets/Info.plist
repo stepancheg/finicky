@@ -76,6 +76,8 @@
     <array>
       <string>NSUserActivityTypeBrowsingWeb</string>
     </array>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Finicky uses Automation to check open browser tabs and focus an existing tab when reuseExistingTab is enabled.</string>
     <key>NSAppTransportSecurity</key>
     <dict>
       <key>NSAllowsLocalNetworking</key>

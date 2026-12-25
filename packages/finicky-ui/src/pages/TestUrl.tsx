@@ -138,6 +138,9 @@ export function TestUrl() {
             {typeof result.openInBackground === "boolean" && (
               <ResultItem label="Open in background" value={result.openInBackground ? "Yes" : "No"} />
             )}
+            {typeof result.reuseExistingTab === "boolean" && (
+              <ResultItem label="Reuse existing tab" value={result.reuseExistingTab ? "Yes" : "No"} />
+            )}
             <ResultItem label="Final URL" value={result.url} itemClass={styles.fullWidth} valueClass={styles.url} />
           </div>
         </div>

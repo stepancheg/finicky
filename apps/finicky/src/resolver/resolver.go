@@ -142,6 +142,7 @@ func evaluateURL(vm *config.VM, url string, opener *OpenerInfo) (*browser.Browse
 	slog.Debug("Final browser options",
 		"name", browserResult.Browser.Name,
 		"openInBackground", browserResult.Browser.OpenInBackground,
+		"reuseExistingTab", browserResult.Browser.ReuseExistingTab,
 		"profile", browserResult.Browser.Profile,
 		"args", browserResult.Browser.Args,
 		"appType", browserResult.Browser.AppType,

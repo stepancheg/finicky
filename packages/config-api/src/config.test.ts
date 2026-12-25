@@ -63,6 +63,55 @@ describe("openUrl", () => {
       const result = openUrl("https://example.com", null, null, handlerConfig);
       expect(result.browser).toMatchObject({ name: "Firefox" });
     });
+
+    it("supports opt-in reuseExistingTab on handler or browser config", () => {
+      const reuseConfig = {
+        defaultBrowser: "Google Chrome",
+        handlers: [
+          {
+            match: "docs.example.com/*",
+            browser: "Google Chrome:Work",
+            reuseExistingTab: true,
+          },
+          {
+            match: "app.example.com/*",
+            browser: {
+              name: "Google Chrome",
+              profile: "Work",
+              reuseExistingTab: true,
+            },
+          },
+          {
+            match: "override.example.com/*",
+            reuseExistingTab: false,
+            browser: {
+              name: "Google Chrome",
+              reuseExistingTab: true,
+            },
+          },
+        ],
+      };
+
+      const defaultRes = openUrl("https://other.example.com/page", mockProcessInfo, null, reuseConfig);
+      expect(defaultRes.browser.reuseExistingTab).toBeUndefined();
+
+      const handlerLevelRes = openUrl("https://docs.example.com/page", mockProcessInfo, null, reuseConfig);
+      expect(handlerLevelRes.browser).toMatchObject({
+        name: "Google Chrome",
+        profile: "Work",
+        reuseExistingTab: true,
+      });
+
+      const browserLevelRes = openUrl("https://app.example.com/page", mockProcessInfo, null, reuseConfig);
+      expect(browserLevelRes.browser).toMatchObject({
+        name: "Google Chrome",
+        profile: "Work",
+        reuseExistingTab: true,
+      });
+
+      const overrideRes = openUrl("https://override.example.com/page", mockProcessInfo, null, reuseConfig);
+      expect(overrideRes.browser.reuseExistingTab).toBe(false);
+    });
   });
 
   describe("rewrites", () => {

@@ -124,6 +124,33 @@ func TestResolveURL_JSONRulesOnly(t *testing.T) {
 	}
 }
 
+func TestResolveURL_JSONRulesWithReuseExistingTab(t *testing.T) {
+	rf := rules.RulesFile{
+		DefaultBrowser: "Safari",
+		Rules: []rules.Rule{
+			{Match: []string{"*github.com/*"}, Browser: "Google Chrome", Profile: "Work", ReuseExistingTab: true},
+			{Match: []string{"*example.com/*"}, Browser: "Google Chrome"},
+		},
+	}
+	vm := rulesVM(t, rf)
+
+	result, err := ResolveURL(vm, "https://github.com/foo", nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.ReuseExistingTab == nil || !*result.ReuseExistingTab {
+		t.Errorf("expected ReuseExistingTab=true, got %v", result.ReuseExistingTab)
+	}
+
+	result, err = ResolveURL(vm, "https://example.com/bar", nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.ReuseExistingTab != nil && *result.ReuseExistingTab {
+		t.Errorf("expected ReuseExistingTab to be unset/false, got %v", *result.ReuseExistingTab)
+	}
+}
+
 func TestResolveURL_JSONRulesWithProfile(t *testing.T) {
 	rf := rules.RulesFile{
 		DefaultBrowser: "Safari",
@@ -317,5 +344,40 @@ func TestResolveURL_Concurrent(t *testing.T) {
 	close(errs)
 	for err := range errs {
 		t.Error(err)
+	}
+}
+
+func TestResolveURL_ReuseExistingTab(t *testing.T) {
+	vm := jsVM(t, `({
+		defaultBrowser: "Google Chrome",
+		handlers: [
+			{ match: "https://docs.example.com/*", browser: "Google Chrome:Work", reuseExistingTab: true },
+			{ match: "https://app.example.com/*", browser: { name: "Google Chrome", profile: "Work", reuseExistingTab: true } },
+			{ match: "https://plain.example.com/*", browser: "Google Chrome" }
+		]
+	})`)
+
+	res, err := ResolveURL(vm, "https://docs.example.com/page", nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.ReuseExistingTab == nil || !*res.ReuseExistingTab {
+		t.Fatalf("expected ReuseExistingTab=true for handler-level option, got %v", res.ReuseExistingTab)
+	}
+
+	res, err = ResolveURL(vm, "https://app.example.com/page", nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.ReuseExistingTab == nil || !*res.ReuseExistingTab {
+		t.Fatalf("expected ReuseExistingTab=true for browser-level option, got %v", res.ReuseExistingTab)
+	}
+
+	res, err = ResolveURL(vm, "https://plain.example.com/page", nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.ReuseExistingTab != nil && *res.ReuseExistingTab {
+		t.Fatalf("expected ReuseExistingTab to be unset/false by default, got %v", *res.ReuseExistingTab)
 	}
 }

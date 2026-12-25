@@ -17,6 +17,7 @@ export interface Rule {
   match: string[];
   browser: string;
   profile?: string;
+  reuseExistingTab?: boolean;
 }
 
 export interface ConfigOptions {
@@ -46,6 +47,7 @@ export interface TestUrlResult {
   browser: string;
   url: string;
   openInBackground?: boolean;
+  reuseExistingTab?: boolean;
   profile?: string;
 }
 

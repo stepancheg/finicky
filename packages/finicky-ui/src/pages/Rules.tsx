@@ -90,6 +90,7 @@ interface RuleRowCallbacks {
   onAddPattern: () => void;
   onRemovePattern: (j: number) => void;
   onRemoveRule: () => void;
+  onToggleReuseExistingTab: (checked: boolean) => void;
   onRequestProfiles: (b: string) => void;
   inputRef: (el: HTMLInputElement | null, j: number) => void;
 }
@@ -166,9 +167,19 @@ function RuleRow({ rule, isDragging, custom, browsers, callbacks: cb }: RuleRowP
               )}
             </div>
           ))}
-          <button className={styles.addPatternBtn} onClick={cb.onAddPattern}>
-            + URL
-          </button>
+          <div className={styles.ruleFooter}>
+            <button className={styles.addPatternBtn} onClick={cb.onAddPattern}>
+              + URL
+            </button>
+            <label className={styles.reuseTabToggle}>
+              <input
+                type="checkbox"
+                checked={Boolean(rule.reuseExistingTab)}
+                onChange={(e) => cb.onToggleReuseExistingTab(e.target.checked)}
+              />
+              Reuse existing tab
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -263,6 +274,15 @@ export function Rules() {
     setRowStates((prev) => prev.map((s, idx) => (idx === i ? custom : s)));
   }
 
+  function handleToggleReuseExistingTab(i: number, checked: boolean) {
+    updateRules(
+      rules.map((r, idx) =>
+        idx === i ? { ...r, reuseExistingTab: checked || undefined } : r
+      )
+    );
+    save();
+  }
+
   const description = hasJsConfig ? (
     <>
       The first matching rule wins.{" "}
@@ -302,6 +322,7 @@ export function Rules() {
                 onAddPattern: () => addPattern(i),
                 onRemovePattern: (j) => removePattern(i, j),
                 onRemoveRule: () => removeRule(i),
+                onToggleReuseExistingTab: (checked) => handleToggleReuseExistingTab(i, checked),
                 onRequestProfiles: async (b) => { try { appStore.addBrowserProfiles(b, await api.getBrowserProfiles(b)); } catch {} },
                 inputRef: (el, j) => focus.inputRef(el, i, j),
               }}

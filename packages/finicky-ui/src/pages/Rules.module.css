@@ -178,6 +178,35 @@
   color: var(--accent-color);
 }
 
+.ruleFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.reuseTabToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.78em;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+
+.reuseTabToggle:hover {
+  color: var(--text-primary);
+}
+
+.reuseTabToggle input[type="checkbox"] {
+  accent-color: var(--accent-color);
+  cursor: pointer;
+  margin: 0;
+}
+
 .deleteBtn {
   background: none;
   border: none;

@@ -68,6 +68,23 @@ func TestToJSHandlers_WithProfile(t *testing.T) {
 	}
 }
 
+func TestToJSHandlers_WithReuseExistingTab(t *testing.T) {
+	rules := []Rule{
+		{Match: []string{"*github.com/*"}, Browser: "Google Chrome", ReuseExistingTab: true},
+		{Match: []string{"*example.com/*"}, Browser: "Google Chrome"},
+	}
+	result := ToJSHandlers(rules)
+	if len(result) != 2 {
+		t.Fatalf("expected 2 handlers, got %d", len(result))
+	}
+	if result[0]["reuseExistingTab"] != true {
+		t.Errorf("reuseExistingTab: got %v, want true", result[0]["reuseExistingTab"])
+	}
+	if _, exists := result[1]["reuseExistingTab"]; exists {
+		t.Errorf("expected reuseExistingTab to be omitted when false, got %v", result[1]["reuseExistingTab"])
+	}
+}
+
 func TestToJSHandlers_MultipleRules(t *testing.T) {
 	rules := []Rule{
 		{Match: []string{"*github.com/*"}, Browser: "Firefox"},
@@ -134,7 +151,7 @@ func TestLoadSave_RoundTrip(t *testing.T) {
 		DefaultBrowser: "Firefox",
 		DefaultProfile: "Work",
 		Rules: []Rule{
-			{Match: []string{"*github.com/*"}, Browser: "Google Chrome", Profile: "Personal"},
+			{Match: []string{"*github.com/*"}, Browser: "Google Chrome", Profile: "Personal", ReuseExistingTab: true},
 			{Match: []string{"https://linear.app/*"}, Browser: "Safari"},
 		},
 	}

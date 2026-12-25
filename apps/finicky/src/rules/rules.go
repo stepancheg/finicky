@@ -8,23 +8,26 @@ import (
 )
 
 type Rule struct {
-	Match   []string `json:"match"`
-	Browser string   `json:"browser"`
-	Profile string   `json:"profile,omitempty"`
+	Match            []string `json:"match"`
+	Browser          string   `json:"browser"`
+	Profile          string   `json:"profile,omitempty"`
+	ReuseExistingTab bool     `json:"reuseExistingTab,omitempty"`
 }
 
 // UnmarshalJSON accepts both a single string and an array for the match field.
 func (r *Rule) UnmarshalJSON(data []byte) error {
 	var raw struct {
-		Match   json.RawMessage `json:"match"`
-		Browser string          `json:"browser"`
-		Profile string          `json:"profile,omitempty"`
+		Match            json.RawMessage `json:"match"`
+		Browser          string          `json:"browser"`
+		Profile          string          `json:"profile,omitempty"`
+		ReuseExistingTab bool            `json:"reuseExistingTab,omitempty"`
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
 	r.Browser = raw.Browser
 	r.Profile = raw.Profile
+	r.ReuseExistingTab = raw.ReuseExistingTab
 	if raw.Match != nil {
 		var s string
 		if err := json.Unmarshal(raw.Match, &s); err == nil {
@@ -39,15 +42,21 @@ func (r *Rule) UnmarshalJSON(data []byte) error {
 // MarshalJSON serializes match always as an array for consistency.
 func (r Rule) MarshalJSON() ([]byte, error) {
 	type RuleAlias struct {
-		Match   []string `json:"match"`
-		Browser string   `json:"browser"`
-		Profile string   `json:"profile,omitempty"`
+		Match            []string `json:"match"`
+		Browser          string   `json:"browser"`
+		Profile          string   `json:"profile,omitempty"`
+		ReuseExistingTab bool     `json:"reuseExistingTab,omitempty"`
 	}
 	match := r.Match
 	if match == nil {
 		match = []string{}
 	}
-	return json.Marshal(RuleAlias{Match: match, Browser: r.Browser, Profile: r.Profile})
+	return json.Marshal(RuleAlias{
+		Match:            match,
+		Browser:          r.Browser,
+		Profile:          r.Profile,
+		ReuseExistingTab: r.ReuseExistingTab,
+	})
 }
 
 type Options struct {
@@ -165,10 +174,14 @@ func ToJSHandlers(rules []Rule) []map[string]interface{} {
 		} else {
 			browser = r.Browser
 		}
-		handlers = append(handlers, map[string]interface{}{
+		handler := map[string]interface{}{
 			"match":   matchVal,
 			"browser": browser,
-		})
+		}
+		if r.ReuseExistingTab {
+			handler["reuseExistingTab"] = true
+		}
+		handlers = append(handlers, handler)
 	}
 	return handlers
 }

@@ -239,6 +239,7 @@ func main() {
 			"url":              cfg.URL,
 			"browser":          cfg.Name,
 			"openInBackground": cfg.OpenInBackground,
+			"reuseExistingTab": cfg.ReuseExistingTab,
 			"profile":          cfg.Profile,
 			"args":             cfg.Args,
 		}, nil

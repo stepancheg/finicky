@@ -101,6 +101,7 @@ jobs:
       - name: Pre-sign bundle
         run: |
           codesign --deep --force --options runtime \
+            --entitlements apps/finicky/assets/Finicky.entitlements \
             --sign "Developer ID Application: John Sterling" \
             ./universal/Finicky.app
 

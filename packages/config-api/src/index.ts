@@ -114,8 +114,12 @@ export function openUrl(
     if (config.handlers) {
       for (const [index, handler] of config.handlers.entries()) {
         if (isMatch(handler.match, url, options)) {
+          const browser = resolveBrowser(handler.browser, url, options);
+          if (handler.reuseExistingTab !== undefined) {
+            browser.reuseExistingTab = handler.reuseExistingTab;
+          }
           return {
-            browser: resolveBrowser(handler.browser, url, options),
+            browser,
           };
         }
       }
@@ -151,6 +155,7 @@ export function createBrowserConfig(
   const defaults = {
     appType: "appName" as const,
     openInBackground: undefined,
+    reuseExistingTab: undefined,
     profile: "",
     args: [],
   };
